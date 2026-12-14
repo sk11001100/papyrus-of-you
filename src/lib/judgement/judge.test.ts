@@ -36,17 +36,20 @@ describe('tiltFor', () => {
 
   it('sinks the pull request when it is heavier, and the feather when it is lighter', () => {
     expect(tiltFor(1_000)).toBeGreaterThan(0);
-    expect(tiltFor(100)).toBeLessThan(0);
+    expect(tiltFor(50)).toBeLessThan(0);
   });
 
-  it('grows with weight', () => {
-    const weights = [1, 10, 100, 400, 1_000, 3_000, 4_800];
-    const tilts = weights.map(tiltFor);
-    expect([...tilts].sort((a, b) => a - b)).toEqual(tilts);
+  it('never tips back as the weight grows', () => {
+    let previous = -Infinity;
+    for (let weight = 0; weight <= 20_000; weight += 7) {
+      const tilt = tiltFor(weight);
+      expect(tilt).toBeGreaterThanOrEqual(previous);
+      previous = tilt;
+    }
   });
 
   it('stops at the limit in both directions', () => {
-    expect(tiltFor(FEATHER * 12)).toBe(MAX_TILT);
+    expect(tiltFor(FEATHER * 50)).toBe(MAX_TILT);
     expect(tiltFor(5_000_000)).toBe(MAX_TILT);
     expect(tiltFor(1)).toBe(-MAX_TILT);
     expect(tiltFor(0)).toBe(-MAX_TILT);
@@ -55,12 +58,35 @@ describe('tiltFor', () => {
   it('never returns negative zero', () => {
     expect(Object.is(tiltFor(FEATHER), -0)).toBe(false);
   });
+
+  it('keeps the beam where the verdict says it is', () => {
+    const expected = {
+      light: [-MAX_TILT, -4],
+      balanced: [-1.2, 1.2],
+      heavy: [4, 7.5],
+      grave: [8.5, MAX_TILT],
+      devoured: [MAX_TILT, MAX_TILT],
+    } as const;
+    for (let weight = 0; weight <= 20_000; weight += 13) {
+      const verdict = verdictFor(weight) as keyof typeof expected;
+      const [low, high] = expected[verdict];
+      expect(tiltFor(weight)).toBeGreaterThanOrEqual(low);
+      expect(tiltFor(weight)).toBeLessThanOrEqual(high);
+    }
+  });
+
+  it('shows a balanced pull request as level, whichever side of the feather it is on', () => {
+    // A 119-line pull request once drew a clearly tilted beam under the words "the beam stayed level".
+    expect(Math.abs(tiltFor(119))).toBeLessThan(1.5);
+    expect(Math.abs(tiltFor(81))).toBeLessThan(1.5);
+    expect(Math.abs(tiltFor(500))).toBeLessThan(1.5);
+  });
 });
 
 describe('judge', () => {
-  it('judges the plate from the Papyrus of Ani the way the original does', () => {
+  it('sends back the pull request from the plate this project began with', () => {
     const judgement = judge(pr(4_812, 12), 'ani');
-    expect(judgement).toMatchObject({ verdict: 'grave', weight: 4_824, tilt: MAX_TILT, ammitWakes: true });
+    expect(judgement).toMatchObject({ verdict: 'grave', weight: 4_824, tilt: 9.9, ammitWakes: true });
   });
 
   it('lets an account with no pull requests pass', () => {
