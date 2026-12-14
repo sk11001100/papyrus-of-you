@@ -1,0 +1,36 @@
+:root {
+  --ink: #2a1b0e;
+  --ink-soft: #5b3d22;
+  --ochre: #8e2b17;
+  --teal: #3f6e66;
+  --clay: #9a4a2c;
+  --gold: #b8863b;
+  --night: #1c140c;
+  --papyrus: #e2c998;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--night);
+  color: var(--papyrus);
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.5;
+}
+
+.hall {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+  text-align: center;
+}
