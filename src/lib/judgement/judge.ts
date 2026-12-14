@@ -98,8 +98,14 @@ export function judge(pullRequest: WeighedPullRequest | null, seed: string): Jud
 }
 
 const NUMBER = new Intl.NumberFormat('en-US');
+const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** Exact up to 99,999. Beyond that `120K` or `1.2M`, so the lettering still fits under the pan. */
+function formatCount(value: number): string {
+  return value < 100_000 ? NUMBER.format(value) : COMPACT.format(value);
+}
 
 /** `+4,812 −12`, with a real minus sign. */
 export function formatDiff(pullRequest: Pick<WeighedPullRequest, 'additions' | 'deletions'>): string {
-  return `+${NUMBER.format(pullRequest.additions)} \u2212${NUMBER.format(pullRequest.deletions)}`;
+  return `+${formatCount(pullRequest.additions)} −${formatCount(pullRequest.deletions)}`;
 }

@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "fonts": "tsx scripts/build-fonts.ts",
+    "preview": "tsx scripts/preview.ts"
   },
   "dependencies": {
     "next": "^16.5.1",
@@ -22,12 +24,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/im-fell-english-sc": "^5.3.1",
+    "@fontsource/unifrakturmaguntia": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "fast-xml-parser": "^5.12.1",
+    "subset-font": "^2.10.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

@@ -109,7 +109,12 @@ describe('judge', () => {
 
 describe('formatDiff', () => {
   it('groups thousands and uses a real minus sign', () => {
-    expect(formatDiff(pr(4_812, 12))).toBe('+4,812 \u221212');
-    expect(formatDiff(pr(1_204_551, 0))).toBe('+1,204,551 \u22120');
+    expect(formatDiff(pr(4_812, 12))).toBe('+4,812 −12');
+    expect(formatDiff(pr(99_999, 0))).toBe('+99,999 −0');
+  });
+
+  it('shortens counts of a hundred thousand and more', () => {
+    expect(formatDiff(pr(100_000, 120_400))).toBe('+100K −120.4K');
+    expect(formatDiff(pr(1_204_551, 998_221))).toBe('+1.2M −998.2K');
   });
 });
