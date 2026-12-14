@@ -1,0 +1,96 @@
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import Link from 'next/link';
+import { Colophon, Masthead, Ornament } from '@/components/Masthead';
+import { Snippet } from '@/components/Snippet';
+import { SummonForm } from '@/components/SummonForm';
+import { normalizeLogin } from '@/lib/scribe';
+import { embedSnippets, originFrom } from '@/lib/site';
+import { scribe } from '@/lib/the-scribe';
+
+interface Props {
+  params: Promise<{ login: string }>;
+}
+
+async function scrollFrom({ params }: Props) {
+  const { login } = await params;
+  const requested = normalizeLogin(decodeURIComponent(login));
+  return { requested, served: await scribe.scrollFor(requested) };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { requested, served } = await scrollFrom(props);
+  if (served.outcome !== 'drawn') {
+    return { title: `No scroll for ${requested.slice(0, 39)}`, robots: { index: false } };
+  }
+  return {
+    title: `The Papyrus of ${served.login}`,
+    description: served.alt,
+  };
+}
+
+export default async function ScrollPage(props: Props) {
+  const { requested, served } = await scrollFrom(props);
+  const drawn = served.outcome === 'drawn';
+  const login = drawn ? served.login : requested;
+  const snippets = embedSnippets(originFrom(await headers()), login, served.alt);
+
+  return (
+    <div className="hall">
+      <Masthead />
+      <main>
+        <div className="hero">
+          <p className="eyebrow">{drawn ? 'THE PAPYRUS OF' : 'NO SCROLL FOR'}</p>
+          <h1>{login.slice(0, 39) || 'nobody'}</h1>
+        </div>
+
+        <figure className="plate">
+          {drawn ? (
+            // A plain <img>: the scroll is an animated SVG that carries its own fonts.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/papyrus/${login}`} width={1200} height={1000} alt={served.alt} />
+          ) : (
+            // The notice is inlined, so a name that can't be put in a URL still gets its picture.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(served.svg)}`}
+              width={1200}
+              height={640}
+              alt={served.alt}
+            />
+          )}
+        </figure>
+
+        {drawn ? (
+          <>
+            <div className="actions">
+              <a href={`https://github.com/${login}`}>{`github.com/${login}`}</a>
+              <a href={`/api/papyrus/${login}`}>Open the image</a>
+            </div>
+
+            <section aria-labelledby="hang">
+              <Ornament />
+              <h2 id="hang">Hang it in your profile README</h2>
+              <p className="note" style={{ marginTop: 0 }}>
+                Paste one of these. The description of the picture is included, for people who can’t see it.
+              </p>
+              <Snippet title="MARKDOWN" text={snippets.markdown} />
+              <Snippet title="HTML, FULL WIDTH" text={snippets.html} />
+            </section>
+          </>
+        ) : (
+          <p className="note">
+            <Link href="/">Back to the hall</Link>
+          </p>
+        )}
+
+        <section aria-labelledby="another">
+          <Ornament />
+          <h2 id="another">Unroll another</h2>
+          <SummonForm />
+        </section>
+      </main>
+      <Colophon />
+    </div>
+  );
+}

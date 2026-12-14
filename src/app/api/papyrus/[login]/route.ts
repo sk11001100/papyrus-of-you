@@ -1,7 +1,5 @@
-import { cacheControlFor, createScribe } from '@/lib/scribe';
-
-// One scribe per server process, so its memory is shared between requests.
-const scribe = createScribe({ token: process.env.GITHUB_TOKEN || undefined });
+import { cacheControlFor } from '@/lib/scribe';
+import { scribe } from '@/lib/the-scribe';
 
 /**
  * `GET /api/papyrus/{login}`: the scroll of one GitHub account, as an SVG image.

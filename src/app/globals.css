@@ -1,12 +1,21 @@
 :root {
   --ink: #2a1b0e;
-  --ink-soft: #5b3d22;
+  --umber: #5b3d22;
   --ochre: #8e2b17;
+  --ochre-lit: #c4573c;
   --teal: #3f6e66;
-  --clay: #9a4a2c;
+  --teal-lit: #7fb3a9;
   --gold: #b8863b;
-  --night: #1c140c;
-  --papyrus: #e2c998;
+  --gold-lit: #d9ad62;
+  --night: #140d07;
+  --night-2: #22170c;
+  --papyrus: #ead7aa;
+  --papyrus-dim: #b9a47a;
+
+  --serif: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  --caps: 'IM Fell English SC', Georgia, 'Times New Roman', serif;
+  --fraktur: 'UnifrakturMaguntia', Georgia, serif;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 }
 
 *,
@@ -17,20 +26,413 @@
 
 html {
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--night);
+  /* A dark room with one lamp over the display case. */
+  background:
+    radial-gradient(120rem 60rem at 50% -10rem, #3a2814 0%, transparent 60%),
+    linear-gradient(var(--night-2), var(--night) 40rem);
+  background-color: var(--night);
   color: var(--papyrus);
-  font-family: Georgia, 'Times New Roman', serif;
-  line-height: 1.5;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.55;
 }
 
+a {
+  color: var(--gold-lit);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--papyrus);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-lit);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- layout */
+
 .hall {
-  max-width: 60rem;
+  max-width: 68rem;
   margin: 0 auto;
-  padding: 4rem 1rem;
+  padding: 0 1rem 4rem;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.masthead a {
+  color: var(--papyrus-dim);
+  text-decoration: none;
+}
+
+.masthead a:hover {
+  color: var(--papyrus);
+}
+
+.hero {
+  padding: 4rem 0 2.5rem;
   text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.32em;
+  color: var(--gold-lit);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--fraktur);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 8vw, 5.25rem);
+  line-height: 1.05;
+  color: #f4e4bb;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  max-width: 38rem;
+  margin: 1.5rem auto 0;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--papyrus);
+}
+
+h2 {
+  margin: 0 0 1.25rem;
+  font-family: var(--caps);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-lit);
+  text-align: center;
+}
+
+section {
+  margin-top: 4.5rem;
+}
+
+/* The line, diamond, line ornament from under the scroll's title. */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0 auto 2rem;
+  color: var(--gold);
+}
+
+.ornament::before,
+.ornament::after {
+  content: '';
+  width: min(11rem, 28vw);
+  border-top: 1px solid currentColor;
+  box-shadow: 0 3px 0 -2px currentColor;
+}
+
+.ornament span {
+  width: 0.6rem;
+  height: 0.6rem;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+/* ------------------------------------------------------------------ form */
+
+.summon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2.25rem auto 0;
+  max-width: 36rem;
+}
+
+/* The field is a cartouche: the loop that protects a name. */
+.cartouche {
+  flex: 1 1 18rem;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 1.1rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  outline: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  outline-offset: -6px;
+  background: color-mix(in srgb, var(--papyrus) 8%, transparent);
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+
+.cartouche:focus-within {
+  border-color: var(--gold-lit);
+  background: color-mix(in srgb, var(--papyrus) 13%, transparent);
+}
+
+.cartouche span {
+  color: var(--papyrus-dim);
+  user-select: none;
+}
+
+.cartouche input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 0 0.85rem 0.1rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff6dc;
+  font: inherit;
+}
+
+.cartouche input::placeholder {
+  color: color-mix(in srgb, var(--papyrus-dim) 70%, transparent);
+}
+
+.button {
+  padding: 0.8rem 1.6rem;
+  border: 2px solid var(--ochre-lit);
+  border-radius: 999px;
+  background: var(--ochre);
+  color: #fff3d6;
+  font-family: var(--caps);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background: #a53a22;
+}
+
+.hint {
+  margin: 1rem 0 0;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--papyrus-dim);
+}
+
+/* ---------------------------------------------------------------- scroll */
+
+.plate {
+  margin: 0;
+}
+
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2rem 3rem rgb(0 0 0 / 0.55));
+}
+
+.plate figcaption {
+  margin-top: 1rem;
+  text-align: center;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--papyrus-dim);
+}
+
+/* --------------------------------------------------------------- verdicts */
+
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: var(--night-2);
+  /* Hides the rules that the cells on the right and bottom edges draw outside themselves. */
+  overflow: hidden;
+}
+
+.verdicts li {
+  padding: 1.1rem 1.2rem 1.25rem;
+  /* A rule on the right and below each cell, however many columns there are. */
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.verdicts .weight {
+  display: block;
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-lit);
+}
+
+.verdicts strong {
+  display: block;
+  margin: 0.35rem 0 0.25rem;
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: #f4e4bb;
+}
+
+.verdicts em {
+  font-size: 1rem;
+  color: var(--papyrus-dim);
+}
+
+.note {
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--papyrus-dim);
+}
+
+/* ---------------------------------------------------------------- snippet */
+
+.snippet {
+  position: relative;
+  margin-top: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: #0e0905;
+}
+
+.snippet header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  font-family: var(--caps);
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  color: var(--papyrus-dim);
+}
+
+.snippet pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #e9dcbd;
+}
+
+.copy {
+  min-width: 5.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: none;
+  color: var(--gold-lit);
+  font-family: var(--caps);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.copy[data-copied='true'] {
+  border-color: var(--teal-lit);
+  color: var(--teal-lit);
+}
+
+/* ---------------------------------------------------------------- verdict */
+
+.reading {
+  max-width: 42rem;
+  margin: 2.5rem auto 0;
+  text-align: center;
+}
+
+.reading blockquote {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  color: #f4e4bb;
+}
+
+.reading p {
+  margin: 0.75rem 0 0;
+  color: var(--papyrus-dim);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  font-family: var(--caps);
+  letter-spacing: 0.1em;
+}
+
+/* ----------------------------------------------------------------- footer */
+
+.colophon {
+  margin-top: 5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  text-align: center;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--papyrus-dim);
+}
+
+.colophon p {
+  margin: 0.25rem 0;
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+  }
+
+  .masthead {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
