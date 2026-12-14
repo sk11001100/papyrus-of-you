@@ -5,13 +5,10 @@ import { rngFor } from '@/lib/seed';
  * The feather of Ma'at, in changed lines. A pull request of about this size
  * is one a reviewer can still hold in their head, so it balances the scales.
  */
-export const FEATHER = 400;
+export const FEATHER = 200;
 
 /** The beam never tips further than this, in degrees. */
 export const MAX_TILT = 11;
-
-/** A pull request this many times the feather pins the beam at `MAX_TILT`. */
-const PINNED_AT = 12;
 
 export type Verdict = 'empty' | 'light' | 'balanced' | 'heavy' | 'grave' | 'devoured';
 
@@ -27,12 +24,24 @@ export interface Judgement {
   ammitWakes: boolean;
 }
 
-/** Upper bounds, in changed lines, for each verdict short of `devoured`. */
-const LIMITS: ReadonlyArray<readonly [Verdict, number]> = [
-  ['light', 80],
-  ['balanced', 500],
-  ['heavy', 2_000],
-  ['grave', 10_000],
+interface Band {
+  verdict: Verdict;
+  /** The heaviest pull request that still gets this verdict, in changed lines. */
+  upTo: number;
+  /** How far the beam tips for the lightest and for the heaviest pull request of the band. */
+  tilt: readonly [number, number];
+}
+
+/**
+ * Each verdict owns a range of weights and a range of beam angles, so the
+ * picture can never disagree with the words: "balanced" is always near level,
+ * and anything Thoth sends back has visibly sunk.
+ */
+const BANDS: readonly Band[] = [
+  { verdict: 'light', upTo: FEATHER * 0.4, tilt: [-MAX_TILT, -4] },
+  { verdict: 'balanced', upTo: FEATHER * 2.5, tilt: [-1.2, 1.2] },
+  { verdict: 'heavy', upTo: FEATHER * 10, tilt: [4, 7.5] },
+  { verdict: 'grave', upTo: FEATHER * 50, tilt: [8.5, MAX_TILT] },
 ];
 
 const LINES: Record<Verdict, readonly string[]> = {
@@ -51,21 +60,29 @@ const MERGED_ANYWAY: Partial<Record<Verdict, readonly string[]>> = {
 };
 
 export function verdictFor(weight: number): Verdict {
-  for (const [verdict, limit] of LIMITS) {
-    if (weight <= limit) return verdict;
+  for (const band of BANDS) {
+    if (weight <= band.upTo) return band.verdict;
   }
   return 'devoured';
 }
 
 /**
- * How far the beam tips. The scale is logarithmic, like the difference between
- * a typo fix and a rewrite: each tenfold step moves the beam by the same angle.
+ * How far the beam tips, in degrees. Inside a verdict's band the scale is
+ * logarithmic, like the difference between a typo fix and a rewrite: doubling
+ * the weight always moves the beam by the same amount.
  */
 export function tiltFor(weight: number): number {
-  if (weight <= 0) return -MAX_TILT;
-  const tilt = (MAX_TILT * Math.log10(weight / FEATHER)) / Math.log10(PINNED_AT);
-  const clamped = Math.max(-MAX_TILT, Math.min(MAX_TILT, tilt));
-  return Math.round(clamped * 10) / 10 || 0;
+  let from = 1;
+  for (const band of BANDS) {
+    if (weight <= band.upTo) {
+      const [lightest, heaviest] = band.tilt;
+      const position = Math.log(Math.max(weight, from) / from) / Math.log(band.upTo / from);
+      const tilt = lightest + (heaviest - lightest) * position;
+      return Math.round(tilt * 10) / 10 || 0;
+    }
+    from = band.upTo;
+  }
+  return MAX_TILT;
 }
 
 /**
@@ -79,7 +96,7 @@ export function judge(pullRequest: WeighedPullRequest | null, seed: string): Jud
     return {
       verdict: 'empty',
       weight: 0,
-      tilt: tiltFor(0),
+      tilt: -MAX_TILT,
       line: rng.pick(LINES.empty),
       ammitWakes: false,
     };
