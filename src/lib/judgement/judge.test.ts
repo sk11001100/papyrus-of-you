@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import type { WeighedPullRequest } from '@/lib/github';
+import { FEATHER, MAX_TILT, formatDiff, judge, tiltFor, verdictFor } from './judge';
+
+const pr = (additions: number, deletions = 0, merged = false): WeighedPullRequest => ({
+  number: 1503,
+  repo: 'thebes/temple',
+  additions,
+  deletions,
+  merged,
+  createdAt: '2026-03-01T00:00:00Z',
+});
+
+describe('verdictFor', () => {
+  it.each([
+    [0, 'light'],
+    [80, 'light'],
+    [81, 'balanced'],
+    [FEATHER, 'balanced'],
+    [500, 'balanced'],
+    [501, 'heavy'],
+    [2_000, 'heavy'],
+    [2_001, 'grave'],
+    [10_000, 'grave'],
+    [10_001, 'devoured'],
+    [1_200_000, 'devoured'],
+  ] as const)('%d changed lines is %s', (weight, verdict) => {
+    expect(verdictFor(weight)).toBe(verdict);
+  });
+});
+
+describe('tiltFor', () => {
+  it('is level when the pull request weighs what the feather does', () => {
+    expect(tiltFor(FEATHER)).toBe(0);
+  });
+
+  it('sinks the pull request when it is heavier, and the feather when it is lighter', () => {
+    expect(tiltFor(1_000)).toBeGreaterThan(0);
+    expect(tiltFor(100)).toBeLessThan(0);
+  });
+
+  it('grows with weight', () => {
+    const weights = [1, 10, 100, 400, 1_000, 3_000, 4_800];
+    const tilts = weights.map(tiltFor);
+    expect([...tilts].sort((a, b) => a - b)).toEqual(tilts);
+  });
+
+  it('stops at the limit in both directions', () => {
+    expect(tiltFor(FEATHER * 12)).toBe(MAX_TILT);
+    expect(tiltFor(5_000_000)).toBe(MAX_TILT);
+    expect(tiltFor(1)).toBe(-MAX_TILT);
+    expect(tiltFor(0)).toBe(-MAX_TILT);
+  });
+
+  it('never returns negative zero', () => {
+    expect(Object.is(tiltFor(FEATHER), -0)).toBe(false);
+  });
+});
+
+describe('judge', () => {
+  it('judges the plate from the Papyrus of Ani the way the original does', () => {
+    const judgement = judge(pr(4_812, 12), 'ani');
+    expect(judgement).toMatchObject({ verdict: 'grave', weight: 4_824, tilt: MAX_TILT, ammitWakes: true });
+  });
+
+  it('lets an account with no pull requests pass', () => {
+    const judgement = judge(null, 'ani');
+    expect(judgement).toMatchObject({ verdict: 'empty', weight: 0, tilt: -MAX_TILT, ammitWakes: false });
+  });
+
+  it('leaves Ammit asleep for anything that passes', () => {
+    for (const weight of [0, 50, 400, 1_500]) {
+      expect(judge(pr(weight), 'ani').ammitWakes).toBe(false);
+    }
+  });
+
+  it('gives the same account the same words every time', () => {
+    expect(judge(pr(300), 'ani').line).toBe(judge(pr(300), 'Ani').line);
+  });
+
+  it('uses every wording across different accounts', () => {
+    const lines = new Set<string>();
+    for (let i = 0; i < 60; i++) lines.add(judge(pr(300), `scribe-${i}`).line);
+    expect(lines.size).toBe(3);
+  });
+
+  it('notices when a failed pull request was merged anyway', () => {
+    const merged = judge(pr(9_000, 0, true), 'ani').line;
+    const open = judge(pr(9_000, 0, false), 'ani').line;
+    expect(merged).toMatch(/merged/);
+    expect(open).not.toMatch(/merged/);
+  });
+
+  it('keeps every line short enough for the space above Thoth', () => {
+    for (const weight of [0, 50, 400, 1_500, 9_000, 90_000]) {
+      for (const merged of [false, true]) {
+        for (let i = 0; i < 40; i++) {
+          expect(judge(pr(weight, 0, merged), `scribe-${i}`).line.length).toBeLessThanOrEqual(34);
+        }
+      }
+    }
+    expect(judge(null, 'ani').line.length).toBeLessThanOrEqual(34);
+  });
+
+  it('treats malformed negative counts as zero', () => {
+    expect(judge(pr(-5, -5), 'ani').weight).toBe(0);
+  });
+});
+
+describe('formatDiff', () => {
+  it('groups thousands and uses a real minus sign', () => {
+    expect(formatDiff(pr(4_812, 12))).toBe('+4,812 \u221212');
+    expect(formatDiff(pr(1_204_551, 0))).toBe('+1,204,551 \u22120');
+  });
+});
