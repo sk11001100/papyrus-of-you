@@ -19,3 +19,6 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 .vercel
+
+# sample scrolls drawn by `npm run preview`
+.preview/
