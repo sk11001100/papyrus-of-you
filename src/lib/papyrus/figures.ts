@@ -1,4 +1,5 @@
 import { BARE, CLAY, GOLD, INK, SOOT, TEAL } from './palette';
+import { num } from './xml';
 
 /**
  * The cast of the weighing scene, after the Papyrus of Ani. Every figure
@@ -82,10 +83,24 @@ export function drawAnubis(x: number, y: number): string {
   );
 }
 
-/** Thoth, the ibis-headed scribe of the gods, with his palette and reed pen. He faces left. */
-export function drawThoth(x: number, y: number): string {
+export interface Pose {
+  /** 1 is the size the figures have in the weighing scene. */
+  scale?: number;
+  /** Which way the figure looks. */
+  facing?: 'left' | 'right';
+}
+
+function place(x: number, y: number, drawnFacing: 'left' | 'right', { scale = 1, facing = drawnFacing }: Pose): string {
+  const flip = facing === drawnFacing ? 1 : -1;
+  return flip === 1 && scale === 1
+    ? `translate(${x} ${y})`
+    : `translate(${x} ${y}) scale(${num(flip * scale)} ${num(scale)})`;
+}
+
+/** Thoth, the ibis-headed scribe of the gods, with his palette and reed pen. */
+export function drawThoth(x: number, y: number, pose: Pose = {}): string {
   return (
-    `<g transform="translate(${x} ${y}) scale(-1 1)">` +
+    `<g transform="${place(x, y, 'right', { facing: 'left', ...pose })}">` +
     STANDING_LEGS +
     kilt(-86) +
     torso() +
@@ -109,7 +124,7 @@ export function drawThoth(x: number, y: number): string {
  * She eats whatever fails the weighing. When `awake`, her lower jaw carries the
  * class `jaw`, which the scroll's stylesheet animates; asleep, her eye is shut.
  */
-export function drawAmmit(x: number, y: number, awake: boolean): string {
+export function drawAmmit(x: number, y: number, awake: boolean, pose: Pose = {}): string {
   const leg = (d: string) => limb(d, 10, GOLD, 'stroke-linecap="round"');
   const teeth = (d: string) => `<path d="${d}" fill="none" stroke="${BARE}" stroke-width="1.4"/>`;
   const eye = awake
@@ -117,7 +132,7 @@ export function drawAmmit(x: number, y: number, awake: boolean): string {
     : `<path d="M-48 -102Q-44 -99 -40 -102" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
 
   return (
-    `<g transform="translate(${x} ${y})">` +
+    `<g transform="${place(x, y, 'left', pose)}">` +
     leg('M30 -40V-2') +
     leg('M14 -36V-2') +
     leg('M-30 -46V-2') +
