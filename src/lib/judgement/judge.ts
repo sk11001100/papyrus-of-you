@@ -24,7 +24,7 @@ export interface Judgement {
   ammitWakes: boolean;
 }
 
-interface Band {
+export interface Band {
   verdict: Verdict;
   /** The heaviest pull request that still gets this verdict, in changed lines. */
   upTo: number;
@@ -37,7 +37,7 @@ interface Band {
  * picture can never disagree with the words: "balanced" is always near level,
  * and anything Thoth sends back has visibly sunk.
  */
-const BANDS: readonly Band[] = [
+export const VERDICT_BANDS: readonly Band[] = [
   { verdict: 'light', upTo: FEATHER * 0.4, tilt: [-MAX_TILT, -4] },
   { verdict: 'balanced', upTo: FEATHER * 2.5, tilt: [-1.2, 1.2] },
   { verdict: 'heavy', upTo: FEATHER * 10, tilt: [4, 7.5] },
@@ -60,7 +60,7 @@ const MERGED_ANYWAY: Partial<Record<Verdict, readonly string[]>> = {
 };
 
 export function verdictFor(weight: number): Verdict {
-  for (const band of BANDS) {
+  for (const band of VERDICT_BANDS) {
     if (weight <= band.upTo) return band.verdict;
   }
   return 'devoured';
@@ -73,7 +73,7 @@ export function verdictFor(weight: number): Verdict {
  */
 export function tiltFor(weight: number): number {
   let from = 1;
-  for (const band of BANDS) {
+  for (const band of VERDICT_BANDS) {
     if (weight <= band.upTo) {
       const [lightest, heaviest] = band.tilt;
       const position = Math.log(Math.max(weight, from) / from) / Math.log(band.upTo / from);
