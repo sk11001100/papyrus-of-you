@@ -3,6 +3,7 @@
 # The Papyrus of You
 
 [![CI](https://github.com/sk11001100/papyrus-of-you/actions/workflows/ci.yml/badge.svg)](https://github.com/sk11001100/papyrus-of-you/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-b8863b)](./LICENSE)
 
 Type a GitHub username and get a personal scroll in the style of an ancient Egyptian papyrus,
 drawn from that account's public activity.
@@ -245,8 +246,8 @@ The scene is drawn after Plate 3 of the Papyrus of Ani (Book of the Dead, c. 125
 The typefaces are IM Fell English and UnifrakturMaguntia, under the SIL Open Font License.
 See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
-The code and artwork are © 2026 kai, all rights reserved: the repository is public so it can be
-read and evaluated. Scrolls drawn by the live site are free to display and share.
-See [LICENSE](./LICENSE).
+The code and artwork are released under the [MIT License](./LICENSE), © 2026 kai. Use them, change
+them and run your own copy. The scrolls the site draws are yours to display and share. The embedded
+typefaces keep their own licence, as above.
 
 This project is not affiliated with GitHub.

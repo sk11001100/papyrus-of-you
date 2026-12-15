@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A personal ancient Egyptian scroll, drawn from a GitHub account's public activity.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "kai",
   "type": "module",
   "engines": {
