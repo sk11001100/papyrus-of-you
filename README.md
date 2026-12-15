@@ -104,7 +104,7 @@ Without one it looks at the 6 most recent.
 | Address | What is there |
 |---|---|
 | `/` | The username field, a sample scroll and the table of verdicts. |
-| `/u/{username}` | That account's scroll, with the Markdown and HTML lines to copy. |
+| `/u/{username}` | That account's scroll, with the Markdown and HTML lines to copy, and links to star the project or share the page. |
 | `/api/papyrus/{username}` | The scroll itself, as an SVG image. |
 | `/api/card/{username}` | The same scroll as a share card: a still JPEG, 1200 by 630. |
 | `/sample.svg`, `/card.jpg` | The sample scroll and its share card, drawn at build time. |
@@ -207,7 +207,7 @@ npm run dev                  # http://localhost:3000
 
 ## Tests
 
-260 unit tests, run on every push and pull request together with lint, type check and a production build.
+262 unit tests, run on every push and pull request together with lint, type check and a production build.
 
 - **GitHub data:** both the GraphQL and the REST path against a fake GitHub, including missing
   users, organisations, rate limits, broken replies and private repositories.
