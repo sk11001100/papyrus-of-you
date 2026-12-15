@@ -1,6 +1,10 @@
+import type { Metadata } from 'next';
+import { CARD } from './papyrus/layout';
 import { normalizeLogin } from './scribe';
 
 export const SITE_NAME = 'The Papyrus of You';
+export const SITE_DESCRIPTION =
+  'Type a GitHub username. Its heaviest pull request is weighed against a feather, and a scribe draws the verdict as an ancient Egyptian scroll.';
 export const REPO_URL = 'https://github.com/sk11001100/papyrus-of-you';
 
 /**
@@ -40,5 +44,41 @@ export function embedSnippets(origin: string, login: string, alt: string): Embed
   return {
     markdown: `[![${markdownAlt}](${image})](${page})`,
     html: `<a href="${page}"><img src="${image}" width="100%" alt="${htmlAlt}"></a>`,
+  };
+}
+
+export interface SharedPage {
+  /** Where the page lives, from the root of the site: `/` or `/u/ani`. */
+  path: string;
+  title: string;
+  description: string;
+  /** Where its share card lives, from the root of the site. */
+  card: string;
+  /** What the card shows, for people who can't see it. */
+  alt: string;
+}
+
+/**
+ * What a chat or a social network needs to show a link as a large picture
+ * with a title under it. They fetch the picture themselves, from outside, so
+ * its address has to be a complete one.
+ */
+export function shareMetadata(origin: string, page: SharedPage): Pick<Metadata, 'openGraph' | 'twitter'> {
+  const image = { url: `${origin}${page.card}`, width: CARD.width, height: CARD.height, alt: page.alt };
+  return {
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      url: `${origin}${page.path}`,
+      title: page.title,
+      description: page.description,
+      images: [image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: page.title,
+      description: page.description,
+      images: [image],
+    },
   };
 }

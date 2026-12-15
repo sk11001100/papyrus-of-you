@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Colophon, Masthead, Ornament } from '@/components/Masthead';
 import { Snippet } from '@/components/Snippet';
@@ -5,7 +6,7 @@ import { SummonForm } from '@/components/SummonForm';
 import { VERDICT_BANDS, type Verdict } from '@/lib/judgement';
 import { SAMPLE_DATE, SAMPLES } from '@/lib/papyrus/samples';
 import { renderScroll } from '@/lib/papyrus/scroll';
-import { embedSnippets, originFrom } from '@/lib/site';
+import { embedSnippets, originFrom, shareMetadata, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 const NUMBER = new Intl.NumberFormat('en-US');
 
@@ -24,6 +25,16 @@ const verdicts = [
   })),
   { weight: 'anything more', ...VERDICT_COPY.devoured },
 ];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return shareMetadata(originFrom(await headers()), {
+    path: '/',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    card: '/card.jpg',
+    alt: 'An ancient Egyptian scroll on which a pull request is weighed against a feather.',
+  });
+}
 
 export default async function HomePage() {
   const sample = renderScroll(SAMPLES.grave, { now: SAMPLE_DATE });

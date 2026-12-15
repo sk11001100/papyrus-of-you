@@ -5,7 +5,7 @@ import { Colophon, Masthead, Ornament } from '@/components/Masthead';
 import { Snippet } from '@/components/Snippet';
 import { SummonForm } from '@/components/SummonForm';
 import { normalizeLogin } from '@/lib/scribe';
-import { embedSnippets, originFrom } from '@/lib/site';
+import { embedSnippets, originFrom, shareMetadata } from '@/lib/site';
 import { scribe } from '@/lib/the-scribe';
 
 interface Props {
@@ -23,9 +23,18 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (served.outcome !== 'drawn') {
     return { title: `No scroll for ${requested.slice(0, 39)}`, robots: { index: false } };
   }
+  const title = `The Papyrus of ${served.login}`;
   return {
-    title: `The Papyrus of ${served.login}`,
+    title,
     description: served.alt,
+    ...shareMetadata(originFrom(await headers()), {
+      path: `/u/${served.login}`,
+      title,
+      description: `The heaviest pull request of ${served.login} was weighed against a feather. See the verdict, then unroll your own scroll.`,
+      card: `/api/card/${served.login}`,
+      // Shorter than the scroll's own description: some sites cut a card's at 420 characters.
+      alt: `The top of the scroll of ${served.login}: the name, a row of hieroglyphs, and the scales with a pull request in one pan and a feather in the other.`,
+    }),
   };
 }
 
