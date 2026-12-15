@@ -2,7 +2,7 @@ import type { ChronicleErrorCode } from '@/lib/github';
 import { truncate } from './captions';
 import { drawAmmit, drawThoth, MANE_PATTERN } from './figures';
 import { composeFrieze, drawFrieze } from './frieze';
-import { drawFrame, drawHeading, SCROLL_WIDTH, sheetDocument } from './layout';
+import { cardDocument, drawFrame, drawHeading, SCROLL_WIDTH, sheetDocument, type SheetDocument } from './layout';
 import { INK, OCHRE } from './palette';
 import { escapeXml } from './xml';
 
@@ -39,6 +39,8 @@ const NOTICES: Record<ChronicleErrorCode, Notice> = {
 
 export interface LostScroll {
   svg: string;
+  /** The same notice as a still share card, for link previews. Also an SVG. */
+  card: string;
   alt: string;
 }
 
@@ -64,7 +66,7 @@ export function renderLostScroll(code: ChronicleErrorCode, login: string): LostS
     line(240, second) +
     drawAmmit(930, GROUND, false, { scale: 0.8 });
 
-  const svg = sheetDocument({
+  const document: SheetDocument = {
     seed: name,
     height: LOST_HEIGHT,
     title: notice.heading,
@@ -76,7 +78,7 @@ export function renderLostScroll(code: ChronicleErrorCode, login: string): LostS
       `<text x="${middle}" y="560" class="f-sc" font-size="44" fill="${OCHRE}" text-anchor="middle" letter-spacing="1">${escapeXml(notice.heading.toUpperCase())}</text>` +
       `<path d="M370 584H586M614 584H830" stroke="${INK}" stroke-width="1.2"/>` +
       `<path d="M600 578L607 586L600 594L593 586Z" fill="${INK}"/>`,
-  });
+  };
 
-  return { svg, alt };
+  return { svg: sheetDocument(document), card: cardDocument(document), alt };
 }

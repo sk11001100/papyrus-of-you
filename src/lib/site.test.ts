@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedSnippets, loginFromInput, originFrom } from './site';
+import { embedSnippets, loginFromInput, originFrom, shareMetadata } from './site';
 
 describe('originFrom', () => {
   const headers = (init: Record<string, string>) => new Headers(init);
@@ -58,5 +58,31 @@ describe('embedSnippets', () => {
 
   it('keeps the alt text from breaking out of the HTML attribute', () => {
     expect(snippets.html).toContain('alt="Thoth writes: &quot;LGTM&quot; [sic] &amp; &lt;more&gt;"');
+  });
+});
+
+describe('shareMetadata', () => {
+  const shared = shareMetadata('https://papyrus.example', {
+    path: '/u/ani',
+    title: 'The Papyrus of ani',
+    description: 'Weighed against a feather.',
+    card: '/api/card/ani',
+    alt: 'Anubis kneels at the scales.',
+  });
+  const image = {
+    url: 'https://papyrus.example/api/card/ani',
+    width: 1200,
+    height: 630,
+    alt: 'Anubis kneels at the scales.',
+  };
+
+  it('gives the picture a complete address, its size and its description', () => {
+    expect(shared.openGraph).toMatchObject({ url: 'https://papyrus.example/u/ani', images: [image] });
+    expect(shared.twitter).toMatchObject({ images: [image] });
+  });
+
+  it('asks for the large picture, with the same title and text everywhere', () => {
+    expect(shared.twitter).toMatchObject({ card: 'summary_large_image', title: 'The Papyrus of ani' });
+    expect(shared.openGraph).toMatchObject({ title: 'The Papyrus of ani', description: 'Weighed against a feather.' });
   });
 });

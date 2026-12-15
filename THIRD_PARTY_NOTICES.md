@@ -2,7 +2,8 @@
 
 ## Fonts
 
-Subsets of these typefaces are embedded in every scroll (see `scripts/build-fonts.ts`).
+Subsets of these typefaces are embedded in every scroll, and used to draw every share card
+(see `scripts/build-fonts.ts`).
 All three are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
 
 | Typeface | Used for | Author |

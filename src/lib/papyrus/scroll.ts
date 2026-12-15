@@ -4,7 +4,7 @@ import { drawCartouche } from './cartouche';
 import { writeCaptions, type Captions } from './captions';
 import { drawAmmit, drawAnubis, drawAuthor, drawThoth, MANE_PATTERN } from './figures';
 import { composeFrieze, drawFrieze } from './frieze';
-import { drawFrame, drawHeading, SCROLL_WIDTH, sheetDocument } from './layout';
+import { cardDocument, drawFrame, drawHeading, SCROLL_WIDTH, sheetDocument, type SheetDocument } from './layout';
 import { INK, OCHRE, UMBER } from './palette';
 import { CYCLE_SECONDS, drawScales, scalesStyles } from './scales';
 import { escapeXml, num } from './xml';
@@ -18,6 +18,8 @@ const FRIEZE_COLUMNS = 20;
 
 export interface Scroll {
   svg: string;
+  /** The same scroll as a still share card, for link previews. Also an SVG. */
+  card: string;
   /** The description of the picture, for an `alt` attribute. */
   alt: string;
   judgement: Judgement;
@@ -103,7 +105,7 @@ export function renderScroll(chronicle: Chronicle, options: ScrollOptions = {}):
     drawAmmit(940, GROUND, judgement.ammitWakes) +
     label(900, 530, captions.ammit);
 
-  const svg = sheetDocument({
+  const document: SheetDocument = {
     seed: login,
     height: SCROLL_HEIGHT,
     title: `The Papyrus of ${login}`,
@@ -111,7 +113,7 @@ export function renderScroll(chronicle: Chronicle, options: ScrollOptions = {}):
     styles: scalesStyles(judgement.tilt) + (judgement.ammitWakes ? JAW_STYLES : '') + verdict.styles,
     defs: MANE_PATTERN,
     drawing: drawHeading(login, captions.volume, captions.year) + drawFrame(SCENE, scene) + drawFooter(captions),
-  });
+  };
 
-  return { svg, alt: captions.alt, judgement };
+  return { svg: sheetDocument(document), card: cardDocument(document), alt: captions.alt, judgement };
 }
