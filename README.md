@@ -106,10 +106,15 @@ Without one it looks at the 6 most recent.
 | `/` | The username field, a sample scroll and the table of verdicts. |
 | `/u/{username}` | That account's scroll, with the Markdown and HTML lines to copy. |
 | `/api/papyrus/{username}` | The scroll itself, as an SVG image. |
-| `/sample.svg` | The sample scroll, drawn at build time. |
+| `/api/card/{username}` | The same scroll as a share card: a still JPEG, 1200 by 630. |
+| `/sample.svg`, `/card.jpg` | The sample scroll and its share card, drawn at build time. |
 
 The username field is a plain form, so it works before any script loads. It also accepts
 `@name` and a pasted profile link.
+
+A link to a scroll, pasted into a chat or a post, shows the scroll:
+
+<img src="./docs/card.jpg" width="600" alt="The share card of the sample account: the top of the scroll on a dark background, with the name ani, the row of hieroglyphs and the weighing scene, the beam tilted towards the pull request.">
 
 ## How it works
 
@@ -126,11 +131,14 @@ username ──▶ GitHub API ──▶ Chronicle ──▶ Judgement ──▶ 
 | `src/lib/seed.ts` | The seeded random generator behind every per-account choice. |
 | `src/lib/scribe.ts` | Validates the name, asks GitHub once per account, caches, and draws a notice when something fails. |
 | `src/app/api/papyrus/[login]` | Serves the scroll as an image. |
+| `src/lib/card-image.ts`, `src/app/api/card/[login]` | Turn the scroll's share card into a JPEG and serve it. |
 | `src/app` | The home page and one page per account. |
 | `scripts` | Builds the font subsets and draws sample scrolls. |
 
 Built with Next.js 16 (App Router), React 19 and TypeScript. The drawing code has no dependencies:
-it is functions that return strings.
+it is functions that return strings. Only the share card needs help, from
+[resvg](https://github.com/thx/resvg-js) to draw the SVG and [sharp](https://sharp.pixelplumbing.com/)
+to save it as a JPEG.
 
 ## Decisions worth knowing about
 
@@ -150,6 +158,12 @@ finished weighing rather than a level beam.
 **The words and the picture can't disagree.** Each verdict owns a range of weights and a range of
 beam angles. An earlier version computed them separately and once drew a tilted beam under the
 caption "the beam stayed level".
+
+**A link preview is a second picture of the same scroll.** Chats and social sites show photographs
+only, so each scroll is also drawn as a card: one still frame, with the beam at its verdict, on the
+site's dark background. The card is cut where previews are cut, 1200 by 630, so the name and the
+whole weighing scene show and the text below runs off the bottom. It is a JPEG because the paper's
+grain is noise, and the same card as a PNG is seven times the size.
 
 **Errors are scrolls too.** The image endpoint always answers `200` with a picture. Image proxies,
 GitHub's included, drop the body of an error response, which would leave a broken image and no
@@ -193,7 +207,7 @@ npm run dev                  # http://localhost:3000
 
 ## Tests
 
-232 unit tests, run on every push and pull request together with lint, type check and a production build.
+260 unit tests, run on every push and pull request together with lint, type check and a production build.
 
 - **GitHub data:** both the GraphQL and the REST path against a fake GitHub, including missing
   users, organisations, rate limits, broken replies and private repositories.
@@ -202,6 +216,8 @@ npm run dev                  # http://localhost:3000
   it contains, has no script, link or outside request, and escapes hostile names.
 - **Serving:** caching, expiry, one GitHub request for many simultaneous visitors, and a drawn
   notice for every kind of failure.
+- **Share cards:** the card is a real JPEG of the right size, with papyrus where papyrus should be
+  and the name lettered on it.
 
 ## Deploying
 
@@ -222,7 +238,6 @@ will often see "The scribes are resting".
 - Generated files such as lockfiles count as weight. Ammit does not read diffs.
 - There is no rate limiting per visitor. Caching protects the GitHub quota for repeat views of the
   same account, but not against many requests for different accounts.
-- Link previews on social sites need a PNG image, which the site does not make yet.
 
 ## Credits and licence
 
