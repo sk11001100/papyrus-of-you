@@ -15,6 +15,9 @@ export function Colophon() {
     <footer className="colophon">
       <p>Drawn after the Papyrus of Ani, Book of the Dead, c. 1250 BC.</p>
       <p>Reads public GitHub data only. Not affiliated with GitHub.</p>
+      <p>
+        Made by one person. <a href={REPO_URL}>A star on GitHub</a> helps other people find it.
+      </p>
     </footer>
   );
 }

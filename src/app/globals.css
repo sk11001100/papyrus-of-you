@@ -347,7 +347,8 @@ section {
   color: #e9dcbd;
 }
 
-.copy {
+.copy,
+.pill {
   min-width: 5.5rem;
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--gold);
@@ -360,8 +361,36 @@ section {
   cursor: pointer;
 }
 
-.copy:hover {
+.copy:hover,
+.pill:hover {
   background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+/* A row of things to do with a scroll: links and a button, drawn alike. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.pills .copy,
+.pill {
+  padding: 0.55rem 1.2rem;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pill-lit {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.pill-lit:hover {
+  background: var(--gold-lit);
+  color: var(--night);
 }
 
 .copy[data-copied='true'] {

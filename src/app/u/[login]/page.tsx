@@ -5,7 +5,8 @@ import { Colophon, Masthead, Ornament } from '@/components/Masthead';
 import { Snippet } from '@/components/Snippet';
 import { SummonForm } from '@/components/SummonForm';
 import { normalizeLogin } from '@/lib/scribe';
-import { embedSnippets, originFrom, shareMetadata } from '@/lib/site';
+import { CopyButton } from '@/components/CopyButton';
+import { embedSnippets, originFrom, REPO_URL, shareLinks, shareMetadata } from '@/lib/site';
 import { scribe } from '@/lib/the-scribe';
 
 interface Props {
@@ -42,7 +43,9 @@ export default async function ScrollPage(props: Props) {
   const { requested, served } = await scrollFrom(props);
   const drawn = served.outcome === 'drawn';
   const login = drawn ? served.login : requested;
-  const snippets = embedSnippets(originFrom(await headers()), login, served.alt);
+  const origin = originFrom(await headers());
+  const snippets = embedSnippets(origin, login, served.alt);
+  const share = shareLinks(origin, login);
 
   return (
     <div className="hall">
@@ -85,6 +88,24 @@ export default async function ScrollPage(props: Props) {
               </p>
               <Snippet title="MARKDOWN" text={snippets.markdown} />
               <Snippet title="HTML, FULL WIDTH" text={snippets.html} />
+            </section>
+
+            <section aria-labelledby="pass">
+              <Ornament />
+              <h2 id="pass">Pass it on</h2>
+              <p className="note" style={{ marginTop: 0 }}>
+                A link to this page shows the scroll wherever you paste it. If it made you smile, a star helps other
+                people find theirs.
+              </p>
+              <div className="pills">
+                <a className="pill pill-lit" href={REPO_URL}>
+                  <span aria-hidden="true">★ </span>Star on GitHub
+                </a>
+                <a className="pill" href={share.x}>
+                  Post on X
+                </a>
+                <CopyButton text={share.page} label="Copy link" />
+              </div>
             </section>
           </>
         ) : (
