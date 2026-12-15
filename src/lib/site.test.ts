@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedSnippets, loginFromInput, originFrom, shareMetadata } from './site';
+import { embedSnippets, loginFromInput, originFrom, shareLinks, shareMetadata } from './site';
 
 describe('originFrom', () => {
   const headers = (init: Record<string, string>) => new Headers(init);
@@ -84,5 +84,21 @@ describe('shareMetadata', () => {
   it('asks for the large picture, with the same title and text everywhere', () => {
     expect(shared.twitter).toMatchObject({ card: 'summary_large_image', title: 'The Papyrus of ani' });
     expect(shared.openGraph).toMatchObject({ title: 'The Papyrus of ani', description: 'Weighed against a feather.' });
+  });
+});
+
+describe('shareLinks', () => {
+  const links = shareLinks('https://papyrus.example', 'ani');
+
+  it('gives the address of the page', () => {
+    expect(links.page).toBe('https://papyrus.example/u/ani');
+  });
+
+  it('opens a post on X with the address and a line of text, both encoded', () => {
+    const link = new URL(links.x);
+    expect(link.origin + link.pathname).toBe('https://x.com/intent/post');
+    expect(link.searchParams.get('url')).toBe('https://papyrus.example/u/ani');
+    expect(link.searchParams.get('text')).toMatch(/weighed against a feather/);
+    expect(links.x).not.toContain(' ');
   });
 });

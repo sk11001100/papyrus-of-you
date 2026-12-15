@@ -82,3 +82,20 @@ export function shareMetadata(origin: string, page: SharedPage): Pick<Metadata, 
     },
   };
 }
+
+export interface ShareLinks {
+  /** The address of the account's page, to copy. */
+  page: string;
+  /** Opens a new post on X with a line of text and the page's address filled in. */
+  x: string;
+}
+
+/** Where the "pass it on" links of an account's page lead. */
+export function shareLinks(origin: string, login: string): ShareLinks {
+  const page = `${origin}/u/${login}`;
+  const post = new URLSearchParams({
+    text: 'My heaviest pull request was weighed against a feather. Here is the verdict:',
+    url: page,
+  });
+  return { page, x: `https://x.com/intent/post?${post}` };
+}
