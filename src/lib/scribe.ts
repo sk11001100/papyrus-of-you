@@ -15,6 +15,8 @@ export type Outcome = 'drawn' | ChronicleErrorCode;
 
 export interface ServedScroll {
   svg: string;
+  /** The still share card of the same scroll, as an SVG that is yet to be made a PNG. */
+  card: string;
   alt: string;
   outcome: Outcome;
   /** The login as GitHub spells it, when the account was found; otherwise as it was asked for. */
@@ -67,7 +69,13 @@ export function createScribe(options: ScribeOptions = {}): Scribe {
       return notice;
     }
     const scroll = renderScroll(chronicle, { now: now() });
-    const served: ServedScroll = { svg: scroll.svg, alt: scroll.alt, outcome: 'drawn', login: chronicle.login };
+    const served: ServedScroll = {
+      svg: scroll.svg,
+      card: scroll.card,
+      alt: scroll.alt,
+      outcome: 'drawn',
+      login: chronicle.login,
+    };
     cache.set(key, served);
     return served;
   }

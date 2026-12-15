@@ -53,6 +53,8 @@ describe('createScribe', () => {
     expect(served.outcome).toBe('drawn');
     expect(served.login).toBe('Ani');
     expect(served.svg).toContain('<title>The Papyrus of Ani</title>');
+    expect(served.card).toContain('<title>The Papyrus of Ani</title>');
+    expect(served.card).toContain('viewBox="0 0 1200 630"');
     expect(served.alt).toContain('pull request #1503');
   });
 
@@ -86,6 +88,7 @@ describe('createScribe', () => {
     const served = await scribe.scrollFor('../../etc/passwd');
     expect(served.outcome).toBe('invalid_login');
     expect(served.svg).toContain('THIS NAME CANNOT BE WRITTEN.');
+    expect(served.card).toContain('THIS NAME CANNOT BE WRITTEN.');
     expect(api.calls()).toBe(0);
   });
 

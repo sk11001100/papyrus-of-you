@@ -72,6 +72,18 @@ export interface SheetDocument {
   drawing: string;
 }
 
+/** The sheet with the drawing on it, in the sheet's own coordinates. */
+function drawOnSheet(layers: string, drawing: string): string {
+  return (
+    `<g clip-path="url(#edge)">` +
+    layers +
+    // Multiplying the drawing onto the sheet lets the stains and fibres show
+    // through the pigments, as they would through real paint.
+    `<g style="mix-blend-mode:multiply">${drawing}</g>` +
+    `</g>`
+  );
+}
+
 /** Wraps a drawing in a complete, self-contained SVG document on a papyrus sheet. */
 export function sheetDocument({ seed, height, title, alt, styles = '', defs = '', drawing }: SheetDocument): string {
   const sheet = drawSheet(seed, { width: SCROLL_WIDTH, height });
@@ -80,12 +92,56 @@ export function sheetDocument({ seed, height, title, alt, styles = '', defs = ''
     `<title>${escapeXml(title)}</title>` +
     `<desc>${escapeXml(alt)}</desc>` +
     `<defs><style>${FONT_STYLES}${styles}${REDUCED_MOTION}</style>${sheet.defs}${defs}</defs>` +
-    `<g clip-path="url(#edge)">` +
-    sheet.layers +
-    // Multiplying the drawing onto the sheet lets the stains and fibres show
-    // through the pigments, as they would through real paint.
-    `<g style="mix-blend-mode:multiply">${drawing}</g>` +
-    `</g>` +
+    drawOnSheet(sheet.layers, drawing) +
+    `</svg>`
+  );
+}
+
+/** The size link previews are shown at, nearly everywhere. */
+export const CARD = { width: 1200, height: 630 } as const;
+
+/** How much of a tall sheet a card shows: the heading and the whole framed picture. */
+const CARD_SHOWS = 700;
+
+/** The wall the sheet hangs on: the colour of the site. */
+const NIGHT = '#140d07';
+
+/**
+ * A card is turned into a photograph on the server, by a renderer that takes
+ * fonts from files, not from the document, and knows them by the names written
+ * inside those files, capitals and all.
+ */
+const CARD_FONT_STYLES =
+  `.f-i{font-family:'IM FELL English';font-style:italic}` +
+  `.f-sc{font-family:'IM FELL English SC'}` +
+  `.f-k{font-family:UnifrakturMaguntia}`;
+
+/**
+ * The same sheet as a share card: one still frame, on a dark wall, in the
+ * shape link previews want. A sheet taller than the card is hung so that its
+ * heading and picture show, and the rest runs off the bottom into shadow.
+ *
+ * Nothing moves, so `styles` are left out and every part rests in its final pose.
+ */
+export function cardDocument({ seed, height, title, alt, defs = '', drawing }: SheetDocument): string {
+  const sheet = drawSheet(seed, { width: SCROLL_WIDTH, height });
+  const shown = Math.min(height, CARD_SHOWS);
+  const scale = Math.min(1, CARD.height / shown);
+  const left = (CARD.width - SCROLL_WIDTH * scale) / 2;
+  const runsOff = height * scale > CARD.height;
+  // None of the three typefaces has a minus sign. A browser borrows one from
+  // another font; here there is no other font, and the en dash is the same stroke.
+  const lettered = drawing.replaceAll('\u2212', '\u2013');
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}" width="${CARD.width}" height="${CARD.height}" role="img" aria-label="${escapeXml(alt)}">` +
+    `<title>${escapeXml(title)}</title>` +
+    `<defs><style>${CARD_FONT_STYLES}</style>${sheet.defs}${defs}` +
+    `<linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NIGHT}" stop-opacity="0"/><stop offset="1" stop-color="${NIGHT}" stop-opacity=".85"/></linearGradient>` +
+    `</defs>` +
+    `<rect width="${CARD.width}" height="${CARD.height}" fill="${NIGHT}"/>` +
+    `<g transform="translate(${num(left)} 0) scale(${num(scale)})">${drawOnSheet(sheet.layers, lettered)}</g>` +
+    (runsOff ? `<rect y="${CARD.height - 44}" width="${CARD.width}" height="44" fill="url(#shadow)"/>` : '') +
     `</svg>`
   );
 }

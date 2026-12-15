@@ -27,6 +27,16 @@ describe('renderLostScroll', () => {
     expect(svg).toContain('>nobody</text>');
   });
 
+  it.each(CODES)('draws a share card that shows the whole notice for %s', (code) => {
+    const { card } = renderLostScroll(code, 'ani');
+    expect(isWellFormedDocument(card)).toBe(true);
+    expect(card).toContain('viewBox="0 0 1200 630"');
+    // The notice is barely taller than a card, so it is shrunk a little and nothing runs off.
+    expect(card).toContain('scale(0.98)');
+    expect(card).not.toContain('fill="url(#shadow)"');
+    expect(card).not.toContain('@font-face');
+  });
+
   it('draws the same notice every time', () => {
     expect(renderLostScroll('rate_limited', 'ani').svg).toBe(renderLostScroll('rate_limited', 'ani').svg);
   });

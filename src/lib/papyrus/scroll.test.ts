@@ -100,3 +100,54 @@ describe('renderScroll', () => {
     expect(() => renderScroll(SAMPLES.grave)).not.toThrow();
   });
 });
+
+describe('the share card of a scroll', () => {
+  it.each(samples)('is a well-formed SVG document in the shape of a link preview for the "%s" sample', (_name, chronicle) => {
+    const { card } = draw(chronicle);
+    expect(isWellFormedDocument(card)).toBe(true);
+    expect(card.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630"')).toBe(true);
+    expect(card).not.toMatch(/NaN|undefined|\[object/);
+  });
+
+  it.each(samples)('refers only to definitions it contains in the "%s" sample', (_name, chronicle) => {
+    const { card } = draw(chronicle);
+    for (const [, id] of card.matchAll(/url\(#([\w-]+)\)/g)) {
+      expect(card).toContain(`id="${id}"`);
+    }
+  });
+
+  it('shows the same drawing as the scroll', () => {
+    const { card, svg } = draw(SAMPLES.grave);
+    const verdict = svg.match(/<text[^>]*xml:space="preserve">.*?<\/text>/)?.[0];
+    expect(card).toContain('<title>The Papyrus of ani</title>');
+    expect(card).toContain('>ani</text>');
+    expect(verdict).toBeDefined();
+    expect(card).toContain(verdict);
+  });
+
+  it('carries no fonts and no motion: its renderer has the first and ignores the second', () => {
+    const { card } = draw(SAMPLES.devoured);
+    expect(card).not.toContain('@font-face');
+    expect(card).not.toContain('@keyframes');
+    expect(card.length).toBeLessThan(80_000);
+  });
+
+  it('rests the beam at the verdict, as an attribute', () => {
+    const { card, judgement } = draw(SAMPLES.grave);
+    expect(judgement.tilt).toBeGreaterThan(0);
+    expect(card).toContain(`class="beam" transform="rotate(${-judgement.tilt})"`);
+  });
+
+  it('hangs the sheet in the middle and lets its foot run off into shadow', () => {
+    const { card } = draw(SAMPLES.grave);
+    expect(card).toContain('<g transform="translate(60 0) scale(0.9)">');
+    expect(card).toContain('fill="url(#shadow)"');
+  });
+
+  it('writes the deleted lines with a stroke its typefaces have', () => {
+    const minus = String.fromCodePoint(0x2212);
+    const dash = String.fromCodePoint(0x2013);
+    expect(draw(SAMPLES.grave).svg).toContain(`>+4,812 ${minus}12<`);
+    expect(draw(SAMPLES.grave).card).toContain(`>+4,812 ${dash}12<`);
+  });
+});
